@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O'quv Portali</title>
+    <style>
+        :root {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-dim: #a0a0a0;
+            --accent: #4caf50;
+            --border: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            background-color: var(--bg-card);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .video-section {
+            background-color: #000;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .helper-links {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        .helper-links a {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .nav-item {
+            padding: 10px 20px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .nav-item.active {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .list-container {
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .lesson-node {
+            padding: 12px;
+            background-color: var(--bg-body);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            text-align: center;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .lesson-node:hover {
+            border-color: var(--accent);
+            color: var(--text-main);
+        }
+
+        .lesson-node.active {
+            background-color: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-dim);
+            font-size: 12px;
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 style="margin:0; font-size:1.5rem; font-weight: normal; letter-spacing: 1px;">Bilim Markazi</h1>
+</header>
+
+<div class="container">
+    <div class="video-section">
+        <iframe id="videoPlayer" src="" allowfullscreen></iframe>
+    </div>
+
+    <div class="helper-links">
+        <a id="externalLink" href="#" target="_blank">Videoni YouTube orqali ochish</a>
+    </div>
+
+    <div class="navigation" id="tabMenu"></div>
+
+    <div class="list-container">
+        <div id="categoryLabel" style="margin-bottom: 15px; font-weight: bold; color: var(--text-dim);">Bo'lim tanlanmagan</div>
+        <div class="lesson-grid" id="lessonGrid"></div>
+    </div>
+</div>
+
+<footer>Xususiy o'quv platformasi - 2026</footer>
+
+<script>
+    // Maxfiy ma'lumotlar saqlanadigan joy
+    const data_store = {
+        'EN_01': { p: 'PLkREkayoYCyI9KGsZ2TfeVccRv9zqP0gl', s: 0, e: 175, n: 'Ingliz tili' },
+        'FE_02': { p: 'PLFRnhpV9odGBFQyKMFu-YhwO6qzzmGZUX', s: 0, e: 120, n: 'Front-end' },
+        'BE_03': { p: 'PLQWSb1rBptoImPOdw7t_Etng3gwLgXGEB', s: 0, e: 100, n: 'Node.js' },
+        'MB_04': { p: 'PLQWSb1rBptoKpgX7NZiROg18wtB3Utwg5', s: 0, e: 80, n: 'Flutter' },
+        'GD_05': { p: 'PLt6FsEJVwHDIzG7QcQ4ecpklbfMU0vNIq', s: 0, e: 150, n: 'Grafik dizayn' },
+        'CS_06': { p: 'PLQWSb1rBptoJG9cJ1aRSWRjOgloWeyAe9', s: 3, e: 100, n: 'Kiberxavfsizlik' }
+    };
+
+    const player = document.getElementById('videoPlayer');
+    const grid = document.getElementById('lessonGrid');
+    const label = document.getElementById('categoryLabel');
+    const tabs = document.getElementById('tabMenu');
+    const extLink = document.getElementById('externalLink');
+
+    function initPortal() {
+        Object.keys(data_store).forEach((key, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'nav-item' + (index === 0 ? ' active' : '');
+            btn.innerText = data_store[key].n;
+            btn.onclick = (e) => switchCategory(key, e.target);
+            tabs.appendChild(btn);
+        });
+        switchCategory(Object.keys(data_store)[0], tabs.firstChild);
+    }
+
+    function switchCategory(key, el) {
+        const item = data_store[key];
+        label.innerText = item.n + " darslari";
+        grid.innerHTML = "";
+
+        document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+
+        for (let i = item.s; i <= item.e; i++) {
+            const node = document.createElement('div');
+            node.className = 'lesson-node';
+            node.innerText = i + "-dars";
+            
+            node.onclick = function() {
+                document.querySelectorAll('.lesson-node').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                let actualIndex = (key === 'CS_06') ? (i - 3) : i;
+                
+                // YouTube darslarini yuklashning eng ishonchli usuli
+                const embedUrl = "https://www.youtube.com/embed?listType=playlist&list=" + item.p + "&index=" + actualIndex + "&autoplay=1";
+                player.src = embedUrl;
+                
+                // YouTube-da ko'rish havolasini yangilash
+                extLink.href = "https://www.youtube.com/watch?v=&list=" + item.p + "&index=" + (actualIndex + 1);
+                
+                window.scrollTo({ top: 100, behavior: 'smooth' });
+            };
+            grid.appendChild(node);
+        }
+    }
+
+    window.onload = initPortal;
+</script>
+
+</body>
+</html>
